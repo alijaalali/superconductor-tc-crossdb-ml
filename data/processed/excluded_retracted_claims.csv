@@ -1,0 +1,3 @@
+source_db,reference_number,raw_formula,reduced_formula,element_set,tc_value_raw,tc_source_field,shape,pub_year,tc_measurement_method,tc_K,tc_parse_method,in_other_db
+SuperCon_official,NAT586000373,C1S1,CS,C-S,287.7,recommended,4.0,2020.0,3,287.7,direct_numeric,True
+SuperCon_official,NAT0615000244,Lu1H,LuH,H-Lu,294.0,recommended,2.0,2023.0,3,294.0,direct_numeric,False
