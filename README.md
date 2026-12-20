@@ -57,9 +57,35 @@ Run in order from the repository root:
    (cuprate-only) retraining experiment.
 10. `scripts/09_build_main_figures.py`, `scripts/10_build_remaining_figures.py`,
     `scripts/11_graphical_abstract_version1.py`,
-    `scripts/11b_graphical_abstract_version2.py`, and
-    `scripts/12_build_si_tables.py` -- figure and table generation from the
-    already-computed result files; these do not re-run any modeling.
+    `scripts/11b_graphical_abstract_version2.py`,
+    `scripts/12_build_si_tables.py`, `scripts/13_replot_pareto.py`,
+    `scripts/14_replot_pdp.py`, and `scripts/15_replot_misc_figures.py` --
+    figure and table generation from the already-computed result files;
+    these do not re-run any modeling.
+11. `scripts/16_check_log_target.py` -- a sanity check confirming the
+    modeling target is on a linear, not log, $T_c$ scale.
+12. `scripts/17_uq_calibration_plot.py` and
+    `scripts/18_cumulative_error_plot.py` -- an uncertainty-calibration
+    scatter plot and a cumulative-error-frequency plot, both pure
+    post-processing of already-saved predictions.
+13. `scripts/19_leakage_granularity_ladder.py` -- a within-database
+    validation-design check: the same in-distribution winner model refit
+    under random row-level, source-grouped, and family-grouped
+    cross-validation, to show how much apparent accuracy depends on how
+    strictly held-out data is defined.
+14. `scripts/20_shap_interaction_heatmap.py` -- pairwise SHAP
+    interaction-value heatmap for the top-10 SHAP-important features,
+    official-to-SuperCon2 direction.
+15. `scripts/21_physics_baseline_matthias.py` -- a physics-based
+    baseline comparison restricted to conventional (phonon-mediated)
+    superconductor families, using Matthias's empirical
+    valence-electron-concentration rule with literature-fixed peak
+    locations and only amplitude/width calibrated on the training data.
+16. `scripts/22_inverse_design_nsga2.py` -- a scoped NSGA-II
+    multi-objective search over cuprate stoichiometries using the
+    validated SuperCon2-to-official surrogate, maximizing predicted $T_c$
+    while minimizing applicability-domain leverage; every candidate is a
+    pure ML-surrogate prediction, with no new DFT or experimental work.
 
 Shared library modules: `scripts/model_zoo.py` (the 23 model definitions),
 `scripts/metrics_lib.py` (the full error-metric battery), `scripts/family_lib.py`
@@ -69,8 +95,8 @@ Shared library modules: `scripts/model_zoo.py` (the 23 model definitions),
 ## Environment
 
 Python 3.11; numpy, pandas, scikit-learn, xgboost, lightgbm, catboost,
-torch, shap, SALib, pymatgen, matminer, matplotlib. No commercial software
-was used.
+torch, shap, SALib, pymatgen, matminer, matplotlib, pymoo, scipy. No
+commercial software was used.
 
 ## License
 
