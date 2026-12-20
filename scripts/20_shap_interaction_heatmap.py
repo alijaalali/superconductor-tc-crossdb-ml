@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from plot_common import FIGDIR, MODELS, savefig, clean_feature_name
 import matplotlib.pyplot as plt
 
-base = Path(__file__).resolve().parent.parent
+base = Path("/glade/work/ajalali/32 - SuperconductorTc-CrossDB-ML-project")
 proc = base / "data" / "processed"
 MAGPIE_PREFIX = "MagpieData "
 
@@ -70,19 +70,21 @@ inter_df = pd.DataFrame(mean_abs_inter, index=labels, columns=labels)
 inter_df.to_csv(Path(MODELS) / "shap_interaction_top10_official_to_supercon2.csv")
 print(inter_df.round(3).to_string())
 
-fig, ax = plt.subplots(figsize=(8.5, 7.5))
+fig, ax = plt.subplots(figsize=(13.0, 11.5))
 im = ax.imshow(mean_abs_inter, cmap="viridis")
 ax.set_xticks(range(len(labels)))
-ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8.5)
+ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=13)
 ax.set_yticks(range(len(labels)))
-ax.set_yticklabels(labels, fontsize=8.5)
+ax.set_yticklabels(labels, fontsize=13)
 for i in range(len(labels)):
     for j in range(len(labels)):
-        ax.text(j, i, f"{mean_abs_inter[i, j]:.2f}", ha="center", va="center", fontsize=7,
+        ax.text(j, i, f"{mean_abs_inter[i, j]:.2f}", ha="center", va="center", fontsize=12,
                 color="white" if mean_abs_inter[i, j] < mean_abs_inter.max() * 0.6 else "black")
-fig.colorbar(im, ax=ax, label="Mean |SHAP interaction value| (K)", fraction=0.046, pad=0.04)
+cbar = fig.colorbar(im, ax=ax, label="Mean |SHAP interaction value| (K)", fraction=0.046, pad=0.04)
+cbar.ax.tick_params(labelsize=12)
+cbar.set_label("Mean |SHAP interaction value| (K)", fontsize=13)
 ax.set_title("SHAP pairwise feature-interaction strength, top-10 features\n"
-             "Official SuperCon to SuperCon2 (LightGBM), novel-subset sample ($n$=300)", fontsize=11)
+             "Official SuperCon to SuperCon2 (LightGBM), novel-subset sample ($n$=300)", fontsize=15)
 fig.tight_layout()
 savefig(fig, "fig_shap_interaction.png")
 print("saved fig_shap_interaction.png")
