@@ -86,6 +86,12 @@ Run in order from the repository root:
     validated SuperCon2-to-official surrogate, maximizing predicted $T_c$
     while minimizing applicability-domain leverage; every candidate is a
     pure ML-surrogate prediction, with no new DFT or experimental work.
+17. `scripts/24_hamidieh_feature_robustness.py` -- a feature-engineering
+    robustness check: rebuilds an independent, previously published
+    81-feature elemental-ratio-statistic descriptor scheme and reruns the
+    core bidirectional cross-database test with it on a representative
+    6-model panel, to confirm the central result does not depend on the
+    Magpie descriptor choice.
 
 Shared library modules: `scripts/model_zoo.py` (the 23 model definitions),
 `scripts/metrics_lib.py` (the full error-metric battery), `scripts/family_lib.py`
@@ -95,8 +101,8 @@ Shared library modules: `scripts/model_zoo.py` (the 23 model definitions),
 ## Environment
 
 Python 3.11; numpy, pandas, scikit-learn, xgboost, lightgbm, catboost,
-torch, shap, SALib, pymatgen, matminer, matplotlib, pymoo, scipy. No
-commercial software was used.
+torch, shap, SALib, pymatgen, matminer, mendeleev, matplotlib, pymoo,
+scipy. No commercial software was used.
 
 ## License
 
