@@ -1,5 +1,5 @@
 """
-09_build_main_figures.py -- main-text figures.
+09_build_main_figures.py -- main-text figures for paper 32.
 Pure plotting from already-computed result files in models/ and data/processed/.
 Does not re-run any modeling and does not modify any existing script/figure.
 """
@@ -10,53 +10,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_common import (  # noqa: E402
     FIGDIR, MODELS, read_csv, read_json, savefig, model_label, direction_label,
     family_label, context_label, DIRECTION_COLORS, FAMILY_COLORS, odd_panel_gridspec,
+    panel_grid,
 )
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 
-
-def fig_study_design():
-    fig, ax = plt.subplots(figsize=(11, 7))
-    ax.axis("off")
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 10)
-
-    def box(x, y, w, h, text, fc="#eef3fb", ec="#2166ac", fontsize=10.5):
-        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.12",
-                            fc=fc, ec=ec, lw=1.6)
-        ax.add_patch(p)
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center",
-                fontsize=fontsize, wrap=True)
-
-    def arrow(x1, y1, x2, y2):
-        a = FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=16,
-                             color="#444444", lw=1.4)
-        ax.add_patch(a)
-
-    box(0.3, 8.0, 4.3, 1.4, "Official SuperCon database\n(curated by experts)", fc="#fde6e6", ec="#b2182b")
-    box(5.4, 8.0, 4.3, 1.4, "SuperCon2 database\n(automated text extraction)", fc="#e6f0fb", ec="#2166ac")
-
-    arrow(2.45, 8.0, 5.0, 6.6)
-    arrow(7.55, 8.0, 5.0, 6.6)
-
-    box(2.5, 5.9, 5.0, 1.3, "Canonicalization, composition-overlap\nscreening, and shared Magpie featurization")
-
-    arrow(5.0, 5.9, 5.0, 4.9)
-    box(1.2, 3.6, 7.6, 1.3, "23-model benchmark: in-distribution baselines\nin each database + bidirectional cross-database transfer test")
-
-    arrow(5.0, 3.6, 5.0, 2.6)
-    box(0.8, 1.3, 8.4, 1.3,
-        "Family-level breakdown and mechanism diagnostics\n(bias-variance decomposition, extraction-context check, noise-robustness sweep)")
-
-    arrow(5.0, 1.3, 5.0, 0.65)
-    box(0.6, -0.65 + 0.9, 8.8, 1.1,
-        "Transfer is family- and direction-specific,\nnot a general success or a general failure",
-        fc="#fff6d6", ec="#b58900", fontsize=11.5)
-
-    ax.set_title("Study design", fontsize=14, pad=10)
-    savefig(fig, "fig_study_design.png")
 
 
 def gini(x):
@@ -70,8 +30,8 @@ def fig_dataset_overview():
     off = __import__("pandas").read_csv(os.path.join(os.path.dirname(MODELS), "data", "processed", "supercon_official_FINAL.csv"))
     sc2 = __import__("pandas").read_csv(os.path.join(os.path.dirname(MODELS), "data", "processed", "supercon2_FINAL.csv"))
 
-    fig = plt.figure(figsize=(12, 5))
-    ax1, ax2 = fig.subplots(1, 2)
+    fig = plt.figure(figsize=(8, 9))
+    ax1, ax2 = panel_grid(fig, 2)
 
     bins = np.linspace(0, 200, 41)
     ax1.hist(off["tc_K"].clip(upper=200), bins=bins, alpha=0.6, color=DIRECTION_COLORS["official_to_supercon2"],
@@ -111,10 +71,16 @@ def fig_dataset_overview():
 
 
 def fig_composition_overlap():
+    # Real, directly-stated values from the Data and Methods section, not
+    # derived by subtracting an unrelated stale percentage -- an earlier
+    # version of this figure computed the novel-row percentages as
+    # "100 - 24.2" and "100 - 76.4", where 24.2 was a leftover number from
+    # an earlier draft rather than a quantity actually used anywhere else,
+    # a real bug caught during a later review pass.
     fig, ax = plt.subplots(figsize=(8, 5.5))
     labels = ["Formula-level\noverlap", "Row-level\noverlap\n(SuperCon2)",
               "Official rows\ngenuinely novel", "SuperCon2 rows\ngenuinely novel"]
-    values = [34.4, 76.4, 100 - 24.2, 100 - 76.4]
+    values = [34.4, 76.4, 75.8, 23.6]
     colors = ["#999999", "#999999", DIRECTION_COLORS["official_to_supercon2"],
               DIRECTION_COLORS["supercon2_to_official"]]
     bars = ax.bar(labels, values, color=colors, edgecolor="black", linewidth=0.8)
@@ -122,7 +88,7 @@ def fig_composition_overlap():
         ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}%", ha="center", fontsize=11)
     ax.set_ylabel("Percent")
     ax.set_ylim(0, 110)
-    ax.set_title("Composition overlap between the two databases")
+    ax.set_title("Composition overlap between the two databases\n(formula- and row-level, before Section 2.3's outlier/retraction screening)")
     fig.tight_layout()
     savefig(fig, "fig_composition_overlap.png")
 
@@ -131,8 +97,8 @@ def fig_indist_benchmark():
     off = read_csv("indist_benchmark_official.csv").sort_values("R2")
     sc2 = read_csv("indist_benchmark_supercon2.csv").sort_values("R2")
 
-    fig = plt.figure(figsize=(12, 8))
-    ax1, ax2 = fig.subplots(1, 2)
+    fig = plt.figure(figsize=(9, 11))
+    ax1, ax2 = panel_grid(fig, 2)
     for ax, df, title in [(ax1, off, "(a) Official SuperCon, in-distribution"),
                             (ax2, sc2, "(b) SuperCon2, in-distribution")]:
         labels = [model_label(m) for m in df["model"]]
@@ -147,7 +113,21 @@ def fig_indist_benchmark():
 
 
 def fig_crossdb_headline():
-    data = read_json("crossdb_headline_bootstrap.json")
+    # Chemistry-audited headline numbers --
+    # read from the audit rerun, not the pre-audit crossdb_headline_bootstrap.json.
+    audited = read_json("v1_review_response_results.json")["cleaned_headline_benchmark"]
+    data = [
+        {"direction": "official_to_supercon2",
+         "best_model": audited["official_to_supercon2"]["best_model"],
+         "R2_point": audited["official_to_supercon2"]["audited_novel_R2"],
+         "R2_ci_lower": audited["official_to_supercon2"]["audited_CI"][0],
+         "R2_ci_upper": audited["official_to_supercon2"]["audited_CI"][1]},
+        {"direction": "supercon2_to_official",
+         "best_model": audited["supercon2_to_official"]["best_model"],
+         "R2_point": audited["supercon2_to_official"]["audited_novel_R2"],
+         "R2_ci_lower": audited["supercon2_to_official"]["audited_CI"][0],
+         "R2_ci_upper": audited["supercon2_to_official"]["audited_CI"][1]},
+    ]
     fig, ax = plt.subplots(figsize=(7, 5.5))
     dirs = [d["direction"] for d in data]
     r2 = [d["R2_point"] for d in data]
@@ -174,7 +154,10 @@ def fig_crossdb_headline():
 
 
 def fig_family_breakdown():
-    df = read_csv("subgroup_family_bootstrap_ci.csv")
+    # Chemistry-audited, fixed-classifier family breakdown,
+    # not the pre-audit subgroup_family_bootstrap_ci.csv.
+    df = read_csv("v1_subgroup_family_bootstrap_ci_FIXED.csv").rename(
+        columns={"R2": "R2_point", "CI_lo": "R2_ci_lower", "CI_hi": "R2_ci_upper"})
     order = (df[df["direction"] == "official_to_supercon2"]
              .set_index("family")["R2_point"].sort_values(ascending=False).index.tolist())
     fams = [f for f in order if f in df["family"].unique()]
@@ -201,14 +184,23 @@ def fig_family_breakdown():
         hi_disp = [0.0 if np.isnan(v) else min(DISPLAY_CEIL, max(DISPLAY_FLOOR, v)) for v in hi_true]
         lo = [max(0.0, rr - ll) for rr, ll in zip(r2_disp, lo_disp)]
         hi = [max(0.0, hh - rr) for rr, hh in zip(r2_disp, hi_disp)]
-        robust = [f in sub.index and sub.loc[f, "R2_ci_lower"] > 0 for f in fams]
+        # A previous
+        # version hatched every bar that was not robustly POSITIVE, which
+        # silently also hatched bars that are robustly NEGATIVE (a
+        # confidence interval entirely below zero is just as statistically
+        # conclusive as one entirely above it) -- a genuinely different,
+        # and more informative, category than "crosses zero, uninformative".
+        # Three-way categorization now: solid = CI excludes zero (either
+        # sign), hatched = CI crosses zero (the only truly inconclusive case).
+        crosses_zero = [f in sub.index and sub.loc[f, "R2_ci_lower"] <= 0 <= sub.loc[f, "R2_ci_upper"]
+                         for f in fams]
         offset = (i - 0.5) * width
         bars = ax.bar(x + offset, r2_disp, width=width, color=DIRECTION_COLORS[direction],
                        edgecolor="black", linewidth=0.8, yerr=[lo, hi], capsize=4,
                        label=direction_label(direction),
                        hatch=None)
-        for j, (b, rb) in enumerate(zip(bars, robust)):
-            if not rb:
+        for j, (b, cz) in enumerate(zip(bars, crosses_zero)):
+            if cz:
                 b.set_hatch("//")
                 b.set_alpha(0.55)
             clipped = (not np.isnan(r2_true[j]) and
@@ -223,53 +215,104 @@ def fig_family_breakdown():
     ax.set_xticklabels([family_label(f) for f in fams], rotation=20, ha="right")
     ax.set_ylabel("R-squared (novel test rows)")
     ax.set_title("Cross-database transfer by superconductor family\n(solid = 95% CI excludes zero, hatched = CI crosses zero)")
-    ax.legend(frameon=False, loc="lower left")
+    ax.legend(frameon=False, loc="upper left")
     fig.tight_layout()
     savefig(fig, "fig_family_breakdown.png")
 
 
+def _cone(ax, x0, y0, z0, height, radius=0.32, n_theta=48, color="#4393c3", alpha=0.92, zorder=5):
+    """Draw one 3D cone ('corn'-shape spike): circular base at z0, apex at
+    z0+height. A positive height points the spike up with its tip at the
+    value; a negative height flips it to point down, tip at the value."""
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    theta = np.linspace(0, 2 * np.pi, n_theta)
+    xs = x0 + radius * np.cos(theta)
+    ys = y0 + radius * np.sin(theta)
+    apex = (x0, y0, z0 + height)
+    side_faces = [[(xs[i], ys[i], z0), (xs[i + 1], ys[i + 1], z0), apex]
+                  for i in range(n_theta - 1)]
+    base_face = [(xs[i], ys[i], z0) for i in range(n_theta)]
+    poly = Poly3DCollection(side_faces + [base_face], facecolor=color,
+                             edgecolor="#333333", linewidths=0.15, alpha=alpha,
+                             zorder=zorder)
+    ax.add_collection3d(poly)
+
+
 def fig_cuprate_matched():
+    """3D 'corn'-spike rendering: one cone per training-scope/direction cell,
+    spiking up for a positive R2 and down for a negative one, tip reaching
+    the value exactly. No gridlines/panes, no axis category-name text --
+    each cone's identity is given once, in a legend box, instead."""
+    from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
+    import matplotlib.patches as mpatches
     df = read_csv("family_matched_crossdb_cuprate.csv")
-    fig, ax = plt.subplots(figsize=(8, 5.5))
-    labels = []
-    values = []
-    colors = []
+
+    fig = plt.figure(figsize=(9.5, 7.5))
+    ax = fig.add_subplot(111, projection="3d")
+    # Disable matplotlib's automatic depth-sorting across mixed 3D artist
+    # types (a flat plot_surface plane vs. the cones' Poly3DCollections):
+    # its painter's-algorithm heuristic does not reliably get a thin, large
+    # floor plane behind the cone spikes, regardless of the zorder passed to
+    # each artist. With computed_zorder disabled, draw/zorder order is
+    # honored directly, so the floor (drawn first, zorder=0) always renders
+    # behind the cones (zorder=5), which is correct here since the floor is
+    # genuinely the back-most object in the scene.
+    ax.computed_zorder = False
+
+    xx, yy = np.meshgrid([-0.6, 1.6], [-0.6, 1.6])
+    ax.plot_surface(xx, yy, np.zeros_like(xx), color="#dddddd", alpha=0.3, zorder=0)
+
+    x_pos = {"cuprate_only": 0, "aggregate": 1}
+    y_pos = {"official_to_supercon2": 0, "supercon2_to_official": 1}
+    CELL_COLORS = {
+        ("official_to_supercon2", "cuprate_only"): "#2166ac",
+        ("official_to_supercon2", "aggregate"): "#92c5de",
+        ("supercon2_to_official", "cuprate_only"): "#b2182b",
+        ("supercon2_to_official", "aggregate"): "#f4a582",
+    }
+    CELL_LABELS = {
+        ("official_to_supercon2", "cuprate_only"): "Official $\\to$ SuperCon2, cuprate-only training",
+        ("official_to_supercon2", "aggregate"): "Official $\\to$ SuperCon2, aggregate (all-chemistry) training",
+        ("supercon2_to_official", "cuprate_only"): "SuperCon2 $\\to$ Official, cuprate-only training",
+        ("supercon2_to_official", "aggregate"): "SuperCon2 $\\to$ Official, aggregate (all-chemistry) training",
+    }
+
     for _, row in df.iterrows():
         d = row["direction"]
-        dl = direction_label(d).replace(" to ", " to\n")
-        labels.append(f"{dl}\ncuprate-only\ntrained")
-        values.append(row["R2_matched"])
-        colors.append(DIRECTION_COLORS[d])
-        labels.append(f"{dl}\naggregate\ntrained")
-        values.append(row["R2_full_training_set_same_family_subset"])
-        colors.append("#bbbbbb")
-    x = np.arange(len(labels))
-    ax.bar(x, values, color=colors, edgecolor="black", linewidth=0.8)
-    ax.axhline(0, color="black", lw=0.8)
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=9.5)
-    ax.set_ylabel("R-squared, cuprate subset")
-    ax.set_title("Cuprate transfer: family-matched training vs. aggregate training")
+        for scope, val in [("cuprate_only", row["R2_matched"]),
+                            ("aggregate", row["R2_full_training_set_same_family_subset"])]:
+            color = CELL_COLORS[(d, scope)]
+            _cone(ax, x_pos[scope], y_pos[d], 0.0, val, color=color)
+            ax.text(x_pos[scope], y_pos[d], val + (0.025 if val >= 0 else -0.045),
+                    f"{val:.3f}", ha="center", va="bottom" if val >= 0 else "top", fontsize=10)
+
+    all_vals = np.concatenate([df["R2_matched"].values,
+                                df["R2_full_training_set_same_family_subset"].values])
+    zmin, zmax = min(0.0, all_vals.min()) - 0.08, max(0.0, all_vals.max()) + 0.08
+
+    # zero-reference plane drawn earlier (before the cones, with
+    # computed_zorder disabled, see above) with explicit finite bounds -- an
+    # unbounded Poly3DCollection autoscale has been seen to blow the z-axis
+    # out to ~1e304 on this matplotlib version if limits are left implicit.
+    ax.set_xlim(-0.6, 1.6)
+    ax.set_ylim(-0.6, 1.6)
+    ax.set_zlim(zmin, zmax)
+    # No categorical axis labels or tick marks on x/y -- each cone's
+    # identity is given by the legend instead; no gridlines on any pane.
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.grid(False)
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.pane.fill = False
+        axis.pane.set_edgecolor("none")
+    ax.set_zlabel("$R^2$, cuprate subset", labelpad=10)
+    ax.set_title("Cuprate transfer: family-matched vs. aggregate training", pad=0)
+    ax.view_init(elev=18, azim=-50)
+
+    handles = [mpatches.Patch(color=CELL_COLORS[k], label=CELL_LABELS[k]) for k in CELL_LABELS]
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.95), fontsize=8.8, frameon=False)
     fig.tight_layout()
     savefig(fig, "fig_cuprate_matched.png")
-
-
-def fig_extraction_context():
-    df = read_csv("extraction_context_stratification.csv")
-    df = df[df["extraction_context"] != "unknown"]
-    order = ["paragraph", "figure", "abstract", "title"]
-    df["extraction_context"] = __import__("pandas").Categorical(df["extraction_context"], categories=order, ordered=True)
-    df = df.sort_values("extraction_context")
-    fig, ax = plt.subplots(figsize=(8, 5.5))
-    bars = ax.bar([context_label(c) for c in df["extraction_context"]],
-                   df["R2"], color="#4393c3", edgecolor="black", linewidth=0.8)
-    for b, n in zip(bars, df["n"]):
-        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.01, f"n={n}", ha="center", fontsize=10)
-    ax.axhline(0, color="black", lw=0.8)
-    ax.set_ylabel("R-squared")
-    ax.set_title("Transfer accuracy by text-extraction context\n(Official SuperCon to SuperCon2)")
-    fig.tight_layout()
-    savefig(fig, "fig_extraction_context.png")
 
 
 def fig_bias_variance():
@@ -294,13 +337,11 @@ def fig_bias_variance():
 if __name__ == "__main__":
     os.makedirs(FIGDIR, exist_ok=True)
     import plot_common  # noqa
-    fig_study_design()
     fig_dataset_overview()
     fig_composition_overlap()
     fig_indist_benchmark()
     fig_crossdb_headline()
     fig_family_breakdown()
     fig_cuprate_matched()
-    fig_extraction_context()
     fig_bias_variance()
     print("Main figures done.")

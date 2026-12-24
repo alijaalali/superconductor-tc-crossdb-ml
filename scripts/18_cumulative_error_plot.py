@@ -15,11 +15,25 @@ from plot_common import read_csv, savefig, direction_label, DIRECTION_COLORS
 import matplotlib.pyplot as plt
 
 BEST = {"official_to_supercon2": "LightGBM", "supercon2_to_official": "SVR_RBF"}
+FLAGGED = {
+    "official_to_supercon2": pd.read_csv(
+        Path(__file__).parent.parent / "models" / "v1_highT_flagged_official_to_supercon2.csv"),
+    "supercon2_to_official": pd.read_csv(
+        Path(__file__).parent.parent / "models" / "v1_highT_flagged_supercon2_to_official.csv"),
+}
+
+
+def audited_mask(df, direction):
+    novel = ~df["in_other_db"].astype(bool)
+    flagged_keys = set(zip(FLAGGED[direction]["reduced_formula"], FLAGGED[direction]["y_true"]))
+    is_flagged = df.apply(lambda r: (r["reduced_formula"], r["y_true"]) in flagged_keys, axis=1)
+    return novel & ~is_flagged
+
 
 fig, ax = plt.subplots(figsize=(7.5, 6))
 for direction, model in BEST.items():
     df = read_csv(f"preds_{direction}.csv")
-    novel = ~df["in_other_db"].astype(bool)
+    novel = audited_mask(df, direction)
     abs_err = np.abs(df.loc[novel, "y_true"].values - df.loc[novel, model].values)
     x = np.sort(abs_err)
     y = np.arange(1, len(x) + 1) / len(x) * 100
@@ -40,7 +54,7 @@ print("saved fig_cumulative_error.png")
 # Also report the two reference percentiles as real numbers for the main text.
 for direction, model in BEST.items():
     df = read_csv(f"preds_{direction}.csv")
-    novel = ~df["in_other_db"].astype(bool)
+    novel = audited_mask(df, direction)
     abs_err = np.abs(df.loc[novel, "y_true"].values - df.loc[novel, model].values)
     p70 = np.percentile(abs_err, 70)
     p90 = np.percentile(abs_err, 90)
