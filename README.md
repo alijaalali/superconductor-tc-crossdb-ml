@@ -124,6 +124,29 @@ Run in order from the repository root:
     risk-coverage curves) for all three uncertainty estimators; and a
     paired bootstrap comparison of the cuprate-only-trained model against
     the full aggregate model on identical test rows.
+23. `scripts/31_chemistry_audit_family_analysis.py` -- rebuilds the
+    chemistry-aware audit with literature-verified, subfamily-resolved
+    family ceilings (actinide-115 and nickel-borocarbide split out of a
+    single, broader intermetallic bucket), then recomputes every
+    downstream family-level statistic on the corrected audited subset:
+    training-selected-model family performance paired against a
+    family-mean baseline, each family's contribution to the pooled
+    squared-error reduction, a composition-level cluster bootstrap
+    alongside the existing source-level one, an extended error-metric
+    battery, and Holm-corrected family-direction significance testing.
+24. `scripts/32_cuprate_doping_series_case_study.py` -- compares the
+    cross-database surrogate's predicted $T_c$ along the real
+    YBa$_2$Cu$_3$O$_y$ oxygen-doping series against the independently
+    measured $T_c(y)$ curve for this compound family.
+25. `scripts/33_composition_leakage_distance_analysis.py` -- novel-subset
+    performance stratified by element-set distance to the nearest
+    training composition, and a simple nearest-neighbor composition
+    baseline compared against the full model benchmark.
+
+Sample-level predictions for every model on both external test sets are
+in `models/preds_official_to_supercon2.csv` and
+`models/preds_supercon2_to_official.csv`, so every reported metric can be
+recomputed directly without retraining.
 
 Shared library modules: `scripts/model_zoo.py` (the 23 model definitions),
 `scripts/metrics_lib.py` (the full error-metric battery), `scripts/family_lib.py`
