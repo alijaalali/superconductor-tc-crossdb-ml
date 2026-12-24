@@ -92,6 +92,38 @@ Run in order from the repository root:
     core bidirectional cross-database test with it on a representative
     6-model panel, to confirm the central result does not depend on the
     Magpie descriptor choice.
+18. `scripts/25_highT_implausible_audit.py` -- a chemistry-aware audit of
+    the novel-subset test rows: flags and excludes a composition whose
+    reported value exceeds a documented, family-specific physical ceiling
+    AND carries an independent chemical signature of a known,
+    non-superconducting magnetic or charge-density-wave transition;
+    reruns the headline benchmark on the audited data.
+19. `scripts/26_inverse_design_chemistry_constrained.py` -- a
+    chemically constrained version of the surrogate-guided cuprate search:
+    restricts the NSGA-II search space to the real, charge-balanced
+    Y$_{1-x}$Ca$_x$Ba$_2$Cu$_3$O$_y$ solid solution rather than letting
+    every element coefficient float independently.
+20. `scripts/27_cuprate_matched_rerun.py` and
+    `scripts/30_cuprate_matched_check_consistent_config.py` -- the
+    family-matched cuprate-only retraining check (train on cuprate-only
+    rows, test on the other database's cuprate-only novel subset),
+    compared against the full, all-chemistry-trained model's cuprate
+    subgroup, and a random training-size-matched (not cuprate-specific)
+    control, all refit under the exact hyperparameter configuration used
+    for the headline benchmark so only the training data varies.
+21. `scripts/28_confirmatory_leakage_bias_variance_williams_sobol.py` --
+    a confirmatory (training-side-only, pre-registered) model-selection
+    check; composition-grouped and compositional-series-grouped
+    cross-validation; a bias-variance decomposition on the audited novel
+    subset; a disaggregated Williams applicability-domain rejection; and
+    a Sobol sensitivity analysis with bootstrap confidence intervals and
+    a composition-constrained sampling scheme.
+22. `scripts/29_hamidieh_family_uq_calibration_table5.py` -- the
+    family-specific breakdown under the independent 81-feature scheme; a
+    full uncertainty-calibration suite (coverage, interval width,
+    risk-coverage curves) for all three uncertainty estimators; and a
+    paired bootstrap comparison of the cuprate-only-trained model against
+    the full aggregate model on identical test rows.
 
 Shared library modules: `scripts/model_zoo.py` (the 23 model definitions),
 `scripts/metrics_lib.py` (the full error-metric battery), `scripts/family_lib.py`

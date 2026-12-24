@@ -1,5 +1,5 @@
 """
-09_build_main_figures.py -- main-text figures for paper 32.
+09_build_main_figures.py -- main-text figures.
 Pure plotting from already-computed result files in models/ and data/processed/.
 Does not re-run any modeling and does not modify any existing script/figure.
 """
@@ -76,7 +76,7 @@ def fig_composition_overlap():
     # version of this figure computed the novel-row percentages as
     # "100 - 24.2" and "100 - 76.4", where 24.2 was a leftover number from
     # an earlier draft rather than a quantity actually used anywhere else,
-    # a real bug caught during a later review pass.
+    # a real bug caught during the V1 review response (2026-12-23).
     fig, ax = plt.subplots(figsize=(8, 5.5))
     labels = ["Formula-level\noverlap", "Row-level\noverlap\n(SuperCon2)",
               "Official rows\ngenuinely novel", "SuperCon2 rows\ngenuinely novel"]
@@ -113,7 +113,7 @@ def fig_indist_benchmark():
 
 
 def fig_crossdb_headline():
-    # Chemistry-audited headline numbers --
+    # Chemistry-audited headline numbers (V1 review response, 2026-12-23) --
     # read from the audit rerun, not the pre-audit crossdb_headline_bootstrap.json.
     audited = read_json("v1_review_response_results.json")["cleaned_headline_benchmark"]
     data = [
@@ -154,8 +154,8 @@ def fig_crossdb_headline():
 
 
 def fig_family_breakdown():
-    # Chemistry-audited, fixed-classifier family breakdown,
-    # not the pre-audit subgroup_family_bootstrap_ci.csv.
+    # Chemistry-audited, fixed-classifier family breakdown (V1 review
+    # response, 2026-12-23), not the pre-audit subgroup_family_bootstrap_ci.csv.
     df = read_csv("v1_subgroup_family_bootstrap_ci_FIXED.csv").rename(
         columns={"R2": "R2_point", "CI_lo": "R2_ci_lower", "CI_hi": "R2_ci_upper"})
     order = (df[df["direction"] == "official_to_supercon2"]
@@ -184,7 +184,7 @@ def fig_family_breakdown():
         hi_disp = [0.0 if np.isnan(v) else min(DISPLAY_CEIL, max(DISPLAY_FLOOR, v)) for v in hi_true]
         lo = [max(0.0, rr - ll) for rr, ll in zip(r2_disp, lo_disp)]
         hi = [max(0.0, hh - rr) for rr, hh in zip(r2_disp, hi_disp)]
-        # A previous
+        # Real bug fixed 2026-12-23 (V1 review response): the previous
         # version hatched every bar that was not robustly POSITIVE, which
         # silently also hatched bars that are robustly NEGATIVE (a
         # confidence interval entirely below zero is just as statistically

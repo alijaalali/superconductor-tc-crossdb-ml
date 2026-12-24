@@ -3,11 +3,14 @@
 full-width INPUT band forking into two wider cards (METHOD, DISCOVERY) below.
 """
 import os
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyBboxPatch, Circle, FancyArrowPatch, RegularPolygon
+
+FIGDIR = str(Path(__file__).resolve().parent.parent / "figures")
 
 NAVY = "#1a365d"
 BLUE = "#2166ac"
@@ -78,8 +81,51 @@ def cross_badge(cx, cy, color):
     ax.plot([cx - 0.10, cx + 0.10], [cy + 0.10, cy - 0.10], color="white", lw=2.0, zorder=6)
 
 
+def mini_bar_chart(cx, cy, values, errs, labels, colors, w=2.2, h=0.95, ylim=None, unit_label="$R^2$"):
+    """Real, embedded data visual (not an icon): a miniature bar chart with
+    error whiskers, drawn to actual scale from the study's own numbers."""
+    ylim = ylim or (0.0, max(v + e for v, e in zip(values, errs)) * 1.25)
+    base_y = cy - h / 2
+    ax.plot([cx - w / 2 - 0.08, cx + w / 2 + 0.08], [base_y, base_y], color="#94a3b8", lw=1.0, zorder=5)
+    bw = w / (len(values) * 1.8)
+    xs = np.linspace(cx - w / 2 + bw, cx + w / 2 - bw, len(values))
+    for x, v, e, c, lab in zip(xs, values, errs, colors, labels):
+        bh = (v / ylim[1]) * h
+        ax.add_patch(plt.Rectangle((x - bw / 2, base_y), bw, bh, facecolor=c, edgecolor="#333333",
+                                    linewidth=0.6, zorder=6))
+        eh = (e / ylim[1]) * h
+        ax.plot([x, x], [base_y + bh - eh, base_y + bh + eh], color="#222222", lw=1.1, zorder=7)
+        ax.text(x, base_y + bh + eh + 0.08, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6,
+                fontweight="bold", zorder=7)
+        ax.text(x, base_y - 0.13, lab, ha="center", va="top", fontsize=7.4, zorder=7)
+    ax.text(cx, base_y + h + 0.3, unit_label, ha="center", va="bottom", fontsize=7.8,
+            style="italic", color="#444444", zorder=7)
+
+
 def hexagon(cx, cy, color, r=0.38):
     ax.add_patch(RegularPolygon((cx, cy), numVertices=6, radius=r, facecolor=color, edgecolor="none", zorder=5))
+
+
+def named_box(cx, cy, w, h, name, color):
+    ax.add_patch(FancyBboxPatch((cx - w / 2, cy - h / 2), w, h,
+                                 boxstyle="round,pad=0,rounding_size=0.1",
+                                 linewidth=2.0, edgecolor=color, facecolor="white", zorder=5))
+    ax.text(cx, cy, name, ha="center", va="center", fontsize=11.0, fontweight="bold",
+            color=color, zorder=6)
+
+
+def node_network_icon(cx, cy, w=2.0, h=1.1, color=GOLD):
+    layer_x = [cx - w / 2, cx, cx + w / 2]
+    layer_n = [3, 4, 2]
+    layer_y = [np.linspace(cy - h / 2, cy + h / 2, n) for n in layer_n]
+    for li in range(len(layer_x) - 1):
+        for y0 in layer_y[li]:
+            for y1 in layer_y[li + 1]:
+                ax.plot([layer_x[li], layer_x[li + 1]], [y0, y1], color=color, lw=0.6,
+                        alpha=0.55, zorder=5)
+    for x, ys, c in zip(layer_x, layer_y, [BLUE, color, RED]):
+        for y in ys:
+            ax.add_patch(Circle((x, y), 0.075, facecolor=c, edgecolor="white", linewidth=0.5, zorder=6))
 
 
 # ---- Top band: INPUT ----
@@ -90,12 +136,13 @@ header((BX, BY + BH - 0.62), BW, BLUE, "Two independently built superconductor T
 
 col_w = BW / 3
 for i, (title, color, dense) in enumerate([
-        ("Official SuperCon\nexpert-curated, decades\nof literature", RED, True),
-        ("SuperCon2\nautomated, language-model-\nassisted text extraction", BLUE, True),
-        ("Chemical canonicalization\nreveals the real, far larger\ncomposition overlap", GOLD, False)]):
+        ("expert-curated, decades\nof literature", RED, True),
+        ("automated, language-model-\nassisted text extraction", BLUE, True),
+        ("Chemical canonicalization reveals\nthe real, far larger composition\noverlap -- 39,549 records used", GOLD, False)]):
     cx = BX + col_w * i + col_w / 2
     if i < 2:
-        database_icon(cx, BY + BH - 1.5, color)
+        name = "Official SuperCon" if i == 0 else "SuperCon2"
+        named_box(cx, BY + BH - 1.5, col_w - 1.4, 0.85, name, color)
     else:
         from matplotlib.patches import Circle as _C
         ax.add_patch(_C((cx - 0.3, BY + BH - 1.5), 0.3, facecolor="none", edgecolor=color, lw=2.0, zorder=5))
@@ -129,32 +176,30 @@ ax.add_patch(FancyArrowPatch((BX + BW / 2, fork_y0), (right_cx, fork_y1), arrows
 
 shadow_card((LX1, LY), LCW, LCH)
 header((LX1, LY + LCH - 0.62), LCW, GOLD, "A 23-model cross-database benchmark")
-d_icon = LY + LCH - 1.75
-tree_icon(LX1 + LCW * 0.28, d_icon, GOLD, scale=1.0)
-tree_icon(LX1 + LCW * 0.72, d_icon, BLUE, scale=0.9)
-ax.add_patch(Circle((LX1 + LCW * 0.72, d_icon), 0.4, facecolor="none", edgecolor=BLUE, lw=1.8, zorder=5))
-d_label = d_icon - 0.85
-body_text(LX1 + LCW * 0.28, d_label, "Tree ensembles,\nboosting", fontsize=9.6)
-body_text(LX1 + LCW * 0.72, d_label, "Linear, kernel,\nneural networks", fontsize=9.6)
-d_div = d_label - 0.55
+node_network_icon(LX1 + LCW / 2, LY + LCH - 0.92, w=2.4, h=0.4)
+d_icon = LY + LCH - 2.2
+mini_bar_chart(LX1 + LCW / 2, d_icon, values=[0.87, 0.63], errs=[0.0, 0.0],
+               labels=["Official", "SuperCon2"], colors=[RED, BLUE], w=2.0, h=0.85, ylim=(0.0, 1.0))
+d_label = d_icon - 0.95
+body_text(LX1 + LCW / 2, d_label, "Best $R^2=0.87$, lowest MAE$=4.6$ K\n(Extra Trees, in-distribution)", fontsize=9.1)
+d_div = d_label - 0.5
 ax.plot([LX1 + 0.4, LX1 + LCW - 0.4], [d_div, d_div], color="#cbd5e0", lw=1.2, zorder=4)
-d_head2 = d_div - 0.5
+d_head2 = d_div - 0.45
 body_text(LX1 + LCW / 2, d_head2, "Trained in both directions, scored on\ngenuinely new compositions only",
-          fontsize=10.2, weight="bold")
-d_badges = d_head2 - 1.1
+          fontsize=10.0, weight="bold")
+d_badges = d_head2 - 1.0
 check_badge(LX1 + LCW * 0.3, d_badges, GREEN)
 cross_badge(LX1 + LCW * 0.7, d_badges, RED)
-body_text(LX1 + LCW / 2, d_badges - 0.75, "Attribution, uncertainty, representation,\nand robustness checks accompany every result",
-          fontsize=9.3)
+body_text(LX1 + LCW / 2, d_badges - 0.7, "Attribution, uncertainty, representation,\nand robustness checks accompany every result",
+          fontsize=9.1)
 
 shadow_card((LX2, LY), LCW, LCH)
-header((LX2, LY + LCH - 0.62), LCW, RED, "Transfer succeeds only for two families")
-e_icon = LY + LCH - 1.75
-hexagon(LX2 + LCW * 0.28, e_icon, GOLD)
-hexagon(LX2 + LCW * 0.72, e_icon, GREEN)
-e_label = e_icon - 0.85
-body_text(LX2 + LCW * 0.28, e_label, "Cuprates transfer\nwell, one direction", fontsize=9.6)
-body_text(LX2 + LCW * 0.72, e_label, "Hydrides transfer\nwell, the other way", fontsize=9.6)
+header((LX2, LY + LCH - 0.62), LCW, RED, "Transfer succeeds for only one family")
+e_icon = LY + LCH - 1.55
+mini_bar_chart(LX2 + LCW / 2, e_icon, values=[0.344, 0.024], errs=[0.055, 0.168],
+               labels=["Cuprate\n(robust)", "Hydride\n(not robust)"], colors=[GOLD, GREEN], ylim=(0.0, 0.46))
+e_label = e_icon - 1.05
+body_text(LX2 + LCW / 2, e_label, "Cuprate is the only family-direction result\nsurviving multiplicity correction", fontsize=9.3)
 e_div = e_label - 0.55
 ax.plot([LX2 + 0.4, LX2 + LCW - 0.4], [e_div, e_div], color="#cbd5e0", lw=1.2, zorder=4)
 e_head2 = e_div - 0.5
@@ -167,7 +212,7 @@ ax.text(LX2 + LCW / 2, e_badges, "Tc", ha="center", va="center", fontsize=12.5, 
 body_text(LX2 + LCW / 2, e_badges - 0.78, "A bias-dominated error pattern points to\nreal chemistry, not text-mining noise",
           fontsize=9.3)
 
-ribbon_text = "Superconductor Tc transfer across databases succeeds for cuprates and hydrides, and nowhere else"
+ribbon_text = "Superconductor Tc transfer across databases survives rigorous testing only for cuprates"
 ribbon_top = LY - 0.35
 ribbon_bot = ribbon_top - 0.55
 ax.add_patch(FancyBboxPatch((0.3, ribbon_bot), 18.4, ribbon_top - ribbon_bot,
@@ -181,6 +226,6 @@ ax.set_ylim(frame_bottom - 0.1, 12.0)
 ax.add_patch(plt.Rectangle((0.08, frame_bottom), 18.84, 12.0 - frame_bottom - 0.1, fill=False,
                             edgecolor="black", lw=1.6, zorder=1000))
 
-fig.savefig(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "figures", "graphical_abstract_Version2.png"),
+fig.savefig(os.path.join(FIGDIR, "graphical_abstract_Version2.png"),
             dpi=280, bbox_inches="tight", facecolor=BG)
 print("saved graphical_abstract_Version2.png")
