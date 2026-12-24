@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from plot_common import FIGDIR, MODELS, savefig, clean_feature_name
 import matplotlib.pyplot as plt
 
-base = Path("/glade/work/ajalali/32 - SuperconductorTc-CrossDB-ML-project")
+base = Path(__file__).resolve().parent.parent
 proc = base / "data" / "processed"
 MAGPIE_PREFIX = "MagpieData "
 
@@ -83,8 +83,8 @@ for i in range(len(labels)):
 cbar = fig.colorbar(im, ax=ax, label="Mean |SHAP interaction value| (K)", fraction=0.046, pad=0.04)
 cbar.ax.tick_params(labelsize=12)
 cbar.set_label("Mean |SHAP interaction value| (K)", fontsize=13)
-ax.set_title("SHAP pairwise feature-interaction strength, top-10 features\n"
-             "Official SuperCon to SuperCon2 (LightGBM), novel-subset sample ($n$=300)", fontsize=15)
+ax.set_title("Pairwise SHAP interaction magnitude (statistical attribution, not a physical-mechanism claim)\n"
+             "Official SuperCon to SuperCon2 (LightGBM), novel-subset sample ($n$=300), top-10 features", fontsize=14)
 fig.tight_layout()
 savefig(fig, "fig_shap_interaction.png")
 print("saved fig_shap_interaction.png")

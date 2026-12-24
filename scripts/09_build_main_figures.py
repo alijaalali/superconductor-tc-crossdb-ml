@@ -1,5 +1,5 @@
 """
-09_build_main_figures.py -- main-text figures.
+09_build_main_figures.py -- main-text figures for this benchmark.
 Pure plotting from already-computed result files in models/ and data/processed/.
 Does not re-run any modeling and does not modify any existing script/figure.
 """
@@ -113,20 +113,21 @@ def fig_indist_benchmark():
 
 
 def fig_crossdb_headline():
-    # Chemistry-audited headline numbers (V1 review response, 2026-12-23) --
-    # read from the audit rerun, not the pre-audit crossdb_headline_bootstrap.json.
-    audited = read_json("v1_review_response_results.json")["cleaned_headline_benchmark"]
+    # Chemistry-audited headline numbers, literature-verified subfamily-
+    # resolved audit -- read from the audit rerun, not the pre-audit
+    # crossdb_headline_bootstrap.json.
+    audited = read_json("v2_review_response_results.json")["cleaned_headline_v2"]
     data = [
         {"direction": "official_to_supercon2",
          "best_model": audited["official_to_supercon2"]["best_model"],
-         "R2_point": audited["official_to_supercon2"]["audited_novel_R2"],
-         "R2_ci_lower": audited["official_to_supercon2"]["audited_CI"][0],
-         "R2_ci_upper": audited["official_to_supercon2"]["audited_CI"][1]},
+         "R2_point": audited["official_to_supercon2"]["v2_audited_R2"],
+         "R2_ci_lower": audited["official_to_supercon2"]["v2_audited_CI"][0],
+         "R2_ci_upper": audited["official_to_supercon2"]["v2_audited_CI"][1]},
         {"direction": "supercon2_to_official",
          "best_model": audited["supercon2_to_official"]["best_model"],
-         "R2_point": audited["supercon2_to_official"]["audited_novel_R2"],
-         "R2_ci_lower": audited["supercon2_to_official"]["audited_CI"][0],
-         "R2_ci_upper": audited["supercon2_to_official"]["audited_CI"][1]},
+         "R2_point": audited["supercon2_to_official"]["v2_audited_R2"],
+         "R2_ci_lower": audited["supercon2_to_official"]["v2_audited_CI"][0],
+         "R2_ci_upper": audited["supercon2_to_official"]["v2_audited_CI"][1]},
     ]
     fig, ax = plt.subplots(figsize=(7, 5.5))
     dirs = [d["direction"] for d in data]
@@ -154,9 +155,9 @@ def fig_crossdb_headline():
 
 
 def fig_family_breakdown():
-    # Chemistry-audited, fixed-classifier family breakdown (V1 review
-    # response, 2026-12-23), not the pre-audit subgroup_family_bootstrap_ci.csv.
-    df = read_csv("v1_subgroup_family_bootstrap_ci_FIXED.csv").rename(
+    # Chemistry-audited, literature-verified subfamily-resolved family
+    # breakdown, not the pre-audit subgroup_family_bootstrap_ci.csv.
+    df = read_csv("v2_family_holm_significance.csv").rename(
         columns={"R2": "R2_point", "CI_lo": "R2_ci_lower", "CI_hi": "R2_ci_upper"})
     order = (df[df["direction"] == "official_to_supercon2"]
              .set_index("family")["R2_point"].sort_values(ascending=False).index.tolist())

@@ -207,7 +207,7 @@ body_text(x1 + 1.5, Y0 + CH - 2.05, "expert-curated", fontsize=8.6, color="#5555
 body_text(x1 + CW - 1.5, Y0 + CH - 2.05, "automated text extraction", fontsize=8.6, color="#555555")
 ax.plot([x1 + 0.4, x1 + CW - 0.4], [Y0 + CH - 2.35, Y0 + CH - 2.35], color="#cbd5e0", lw=1.2, zorder=4)
 inset_image(x1 + CW / 2, Y0 + CH - 3.75, CW - 0.9, 2.1,
-            os.path.join(FIGDIR, "_crop_dataoverview_top.png"))
+            str(Path(__file__).resolve().parent.parent / "figures" / "_crop_dataoverview_top.png"))
 ax.plot([x1 + 0.4, x1 + CW - 0.4], [Y0 + CH - 5.4, Y0 + CH - 5.4], color="#cbd5e0", lw=1.2, zorder=4)
 body_text(x1 + CW / 2, Y0 + CH - 5.95, "39,549 composition-$T_c$ records\nused in the benchmark", fontsize=10.6, weight="bold")
 body_text(x1 + CW / 2, Y0 + 0.55, "Chemical canonicalization finds real overlap far larger than exact\ntext matching suggested; only genuinely new compositions are\nused as the test set", fontsize=9.0)
@@ -224,7 +224,7 @@ body_text(x2 + CW / 2, Y0 + CH - 4.3, "Trained in both directions,\nscored zero-
 ax.plot([x2 + 0.4, x2 + CW - 0.4], [Y0 + CH - 4.65, Y0 + CH - 4.65], color="#cbd5e0", lw=1.2, zorder=4)
 body_text(x2 + CW / 2, Y0 + CH - 5.15, "Attribution, uncertainty,\nrepresentation, and robustness\nchecks run alongside the benchmark", fontsize=9.6)
 inset_image(x2 + CW / 2, Y0 + 1.25, CW - 1.1, 1.6,
-            os.path.join(FIGDIR, "williams_plot_supercon2_to_official.png"))
+            str(Path(__file__).resolve().parent.parent / "figures" / "williams_plot_supercon2_to_official.png"))
 
 # ---- Card 3: DISCOVERY ----
 x3 = x2 + CW + GAP
@@ -236,7 +236,7 @@ mini_bar_chart(x3 + CW / 2, Y0 + CH - 1.65, values=[0.344, 0.024], errs=[0.055, 
 body_text(x3 + CW / 2, Y0 + CH - 2.95, "Cuprate is the only family-direction\nresult surviving multiplicity correction", fontsize=9.0)
 ax.plot([x3 + 0.4, x3 + CW - 0.4], [Y0 + CH - 3.35, Y0 + CH - 3.35], color="#cbd5e0", lw=1.2, zorder=4)
 body_text(x3 + CW / 2, Y0 + CH - 3.85, "Every other family tested\nshows no reliable transfer", fontsize=10.6, weight="bold")
-body_text(x3 + CW / 2, Y0 + CH - 4.75, "A bias-dominated error pattern and a\nWilliams applicability-domain check\nboth point to real chemistry, not database noise", fontsize=9.6)
+body_text(x3 + CW / 2, Y0 + CH - 4.75, "A bias-dominated error pattern and a\nWilliams applicability-domain check both\nshow a systematic, not noisy, failure", fontsize=9.6)
 inset_image(x3 + CW / 2, Y0 + 1.25, CW - 0.9, 1.6, CUPRATE_CROP)
 
 arrow(x1 + CW + 0.08, Y0 + CH / 2, x2 - 0.08, Y0 + CH / 2)
@@ -250,6 +250,6 @@ ax.text(9.5, 0.45, ribbon_text, ha="center", va="center", fontsize=13.2, fontwei
 
 ax.add_patch(plt.Rectangle((0.08, 0.08), 18.84, 9.44, fill=False, edgecolor="black", lw=1.6, zorder=1000))
 
-fig.savefig(os.path.join(FIGDIR, "graphical_abstract_Version1.png"),
+fig.savefig(str(Path(__file__).resolve().parent.parent / "figures" / "graphical_abstract_Version1.png"),
             dpi=280, bbox_inches="tight", facecolor=BG)
 print("saved graphical_abstract_Version1.png")

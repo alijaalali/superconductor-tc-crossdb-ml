@@ -2,15 +2,12 @@
 11b_graphical_abstract_version2.py -- Version 2 graphical abstract:
 full-width INPUT band forking into two wider cards (METHOD, DISCOVERY) below.
 """
-import os
-from pathlib import Path
 import matplotlib
+from pathlib import Path
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyBboxPatch, Circle, FancyArrowPatch, RegularPolygon
-
-FIGDIR = str(Path(__file__).resolve().parent.parent / "figures")
 
 NAVY = "#1a365d"
 BLUE = "#2166ac"
@@ -137,7 +134,7 @@ header((BX, BY + BH - 0.62), BW, BLUE, "Two independently built superconductor T
 col_w = BW / 3
 for i, (title, color, dense) in enumerate([
         ("expert-curated, decades\nof literature", RED, True),
-        ("automated, language-model-\nassisted text extraction", BLUE, True),
+        ("automated, ML-assisted\ntext extraction", BLUE, True),
         ("Chemical canonicalization reveals\nthe real, far larger composition\noverlap -- 39,549 records used", GOLD, False)]):
     cx = BX + col_w * i + col_w / 2
     if i < 2:
@@ -209,7 +206,7 @@ e_badges = e_head2 - 1.1
 ax.add_patch(Circle((LX2 + LCW / 2, e_badges), 0.42, facecolor="none", edgecolor=NAVY, lw=2.0, zorder=5))
 ax.text(LX2 + LCW / 2, e_badges, "Tc", ha="center", va="center", fontsize=12.5, fontweight="bold",
         color=NAVY, zorder=6)
-body_text(LX2 + LCW / 2, e_badges - 0.78, "A bias-dominated error pattern points to\nreal chemistry, not text-mining noise",
+body_text(LX2 + LCW / 2, e_badges - 0.78, "A bias-dominated error pattern shows a\nsystematic, not noisy, failure",
           fontsize=9.3)
 
 ribbon_text = "Superconductor Tc transfer across databases survives rigorous testing only for cuprates"
@@ -226,6 +223,6 @@ ax.set_ylim(frame_bottom - 0.1, 12.0)
 ax.add_patch(plt.Rectangle((0.08, frame_bottom), 18.84, 12.0 - frame_bottom - 0.1, fill=False,
                             edgecolor="black", lw=1.6, zorder=1000))
 
-fig.savefig(os.path.join(FIGDIR, "graphical_abstract_Version2.png"),
+fig.savefig(str(Path(__file__).resolve().parent.parent / "figures" / "graphical_abstract_Version2.png"),
             dpi=280, bbox_inches="tight", facecolor=BG)
 print("saved graphical_abstract_Version2.png")

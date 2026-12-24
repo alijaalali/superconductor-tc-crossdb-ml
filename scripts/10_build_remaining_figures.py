@@ -1,8 +1,7 @@
 """
-10_build_remaining_figures.py -- fills the remaining standard figure types
-common in this kind of benchmark (parity scatter, ablation,
-hyperparameter sweep, noise-robustness, cross-model agreement, Sobol
-sensitivity) not covered by the main figure-building script.
+10_build_remaining_figures.py -- additional standard figure types
+(parity scatter, ablation, hyperparameter sweep, noise-robustness,
+cross-model agreement, Sobol sensitivity) not covered by script 09.
 Pure plotting from already-computed result files; no re-fitting.
 """
 import os
@@ -11,7 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plot_common import (
     FIGDIR, read_csv, read_json, savefig, model_label, direction_label,
-    clean_feature_name, DIRECTION_COLORS, DIRECTION_LABELS_ARROW,
+    clean_feature_name, DIRECTION_COLORS, DIRECTION_LABELS_ARROW, panel_grid,
 )
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,15 +20,19 @@ DIRS = ["official_to_supercon2", "supercon2_to_official"]
 BEST = {"official_to_supercon2": "LightGBM", "supercon2_to_official": "SVR_RBF"}
 
 
+OVERLAP_GREEN = "#1b9e46"
+
+
 def fig_parity():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+    fig = plt.figure(figsize=(7.5, 11))
+    axes = panel_grid(fig, 2)
     for ax, d in zip(axes, DIRS):
         df = read_csv(f"preds_{d}.csv")
         model = BEST[d]
         y_true = df["y_true"].values
         y_pred = df[model].values
         novel = ~df["in_other_db"].astype(bool)
-        ax.scatter(y_true[~novel], y_pred[~novel], s=10, alpha=0.25, color="#999999",
+        ax.scatter(y_true[~novel], y_pred[~novel], s=10, alpha=0.30, color=OVERLAP_GREEN,
                    label="Overlapping composition")
         ax.scatter(y_true[novel], y_pred[novel], s=10, alpha=0.45,
                    color=DIRECTION_COLORS[d], label="Genuinely novel composition")
@@ -45,8 +48,56 @@ def fig_parity():
     savefig(fig, "fig_parity_scatter.png")
 
 
+ALL_MODELS = ["LinearRegression", "Ridge", "Lasso", "ElasticNet", "BayesianRidge",
+              "PLSRegression", "SVR_RBF", "KNeighbors", "DecisionTree", "RandomForest",
+              "ExtraTrees", "GradientBoosting_sklearn", "AdaBoost", "Bagging", "XGBoost",
+              "LightGBM", "CatBoost", "GaussianProcess", "ANN_plain", "ResidualMLP",
+              "ChebyKAN_lite", "DeepEnsemble_5xMLP", "MCDropout_BNN"]
+
+
+def fig_parity_all_models():
+    """Predicted-vs-measured parity for every one of the 23 model families,
+    genuinely novel compositions only, one grid per direction -- the
+    best-model-only panel in the main text (fig_parity_scatter.png) shows
+    only the single winning model per direction; this gives the complete
+    picture for every model actually benchmarked."""
+    # 23 panels at 2-per-row would still make one single image far taller
+    # than any one printed page (a single \includegraphics cannot paginate
+    # itself), so each direction is split into three page-sized groups of
+    # at most 8 models each (2 columns throughout, exactly the layout
+    # asked for), rather than one unreadable giant image.
+    GROUP_SIZE = 8
+    groups = [ALL_MODELS[i:i + GROUP_SIZE] for i in range(0, len(ALL_MODELS), GROUP_SIZE)]
+    for d in DIRS:
+        df = read_csv(f"preds_{d}.csv")
+        novel = ~df["in_other_db"].astype(bool)
+        y_true = df.loc[novel, "y_true"].values
+        lim = [max(-5, y_true.min() - 5), y_true.max() + 5]
+        for g_idx, group in enumerate(groups):
+            n = len(group)
+            rows = n // 2 + (1 if n % 2 else 0) if n % 2 else n // 2
+            fig = plt.figure(figsize=(9.5, 2.8 * rows))
+            axes = panel_grid(fig, n)
+            for ax, m in zip(axes, group):
+                y_pred = df.loc[novel, m].values
+                r2 = 1 - np.sum((y_true - y_pred) ** 2) / np.sum((y_true - y_true.mean()) ** 2)
+                ax.scatter(y_true, y_pred, s=7, alpha=0.35, color=DIRECTION_COLORS[d])
+                ax.plot(lim, lim, color="black", lw=1.0, ls="--")
+                ax.set_xlim(lim)
+                ax.set_ylim(lim)
+                ax.set_title(f"{model_label(m)} ($R^2$={r2:.2f})", fontsize=11)
+                ax.tick_params(labelsize=9.5)
+                ax.set_ylabel("Predicted $T_c$ (K)", fontsize=10)
+                ax.set_xlabel("Measured $T_c$ (K)", fontsize=10)
+            fig.suptitle(f"Parity, models {g_idx * GROUP_SIZE + 1}-{g_idx * GROUP_SIZE + n} of 23, "
+                         f"genuinely novel compositions only\n{DIRECTION_LABELS_ARROW[d]}", fontsize=13)
+            fig.tight_layout(rect=[0, 0, 1, 0.95])
+            savefig(fig, f"fig_parity_allmodels_{d}_part{g_idx + 1}.png")
+
+
 def fig_ablation():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+    fig = plt.figure(figsize=(8.5, 10))
+    axes = panel_grid(fig, 2)
     for ax, d in zip(axes, DIRS):
         df = read_csv("ablation_feature_groups.csv")
         sub = df[df["direction"] == d].copy()
@@ -65,7 +116,8 @@ def fig_ablation():
 
 
 def fig_hyperparam_sweep():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
+    fig = plt.figure(figsize=(7.5, 9.5))
+    axes = panel_grid(fig, 2)
     df = read_csv("hyperparameter_sweep_lightgbm.csv")
     for ax, d in zip(axes, DIRS):
         sub = df[df["direction"] == d]
@@ -103,7 +155,8 @@ def fig_noise_robustness():
 
 
 def fig_cross_model_agreement():
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
+    fig = plt.figure(figsize=(7, 10.5))
+    axes = panel_grid(fig, 2)
     df = read_csv("cross_model_feature_agreement.csv")
     methods = ["shap", "perm", "sobol", "gradient"]
     method_labels = {"shap": "SHAP", "perm": "Permutation", "sobol": "Sobol", "gradient": "Gradient"}
@@ -133,7 +186,8 @@ def fig_cross_model_agreement():
 
 
 def fig_sobol():
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2))
+    fig = plt.figure(figsize=(9, 10.5))
+    axes = panel_grid(fig, 2)
     for ax, d in zip(axes, DIRS):
         df = read_csv(f"sensitivity_sobol_{d}.csv").sort_values("ST_total_order", ascending=True).tail(8)
         labels = [clean_feature_name(f) for f in df["feature"]]
@@ -151,6 +205,7 @@ def fig_sobol():
 
 if __name__ == "__main__":
     fig_parity()
+    fig_parity_all_models()
     fig_ablation()
     fig_hyperparam_sweep()
     fig_noise_robustness()

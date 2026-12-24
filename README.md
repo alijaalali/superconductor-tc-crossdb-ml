@@ -142,6 +142,14 @@ Run in order from the repository root:
     performance stratified by element-set distance to the nearest
     training composition, and a simple nearest-neighbor composition
     baseline compared against the full model benchmark.
+26. `scripts/34_fig8_2d_point_interval.py` -- the cuprate family-matched-
+    vs-aggregate-training comparison as a 2D point-and-interval plot.
+27. `scripts/35_fig7_family_forest_plot.py` -- the family-breakdown
+    figure as a horizontal forest plot with confidence intervals, sample
+    sizes, and significance markers.
+28. `scripts/36_fig5_parity_density.py` -- the predicted-vs-measured
+    parity plot with a hexbin density underlay for the dominant
+    overlapping-composition population.
 
 Sample-level predictions for every model on both external test sets are
 in `models/preds_official_to_supercon2.csv` and
